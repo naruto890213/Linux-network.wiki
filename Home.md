@@ -17,7 +17,7 @@ NAPI:
 5.触发软中断
 6.软中断处理函数发现poll_list非空，于是遍历poll_list，对每个设备调用poll方法。对于NAPI其poll方法就是驱动自己实现的了
 
-poll的处理入口函数 netif_receive_skb
+poll的处理入口函数 
 	|--netif_receive_skb //net/core/dev.c
 		|--netif_receive_skb_internal
 			|--__netif_receive_skb//
