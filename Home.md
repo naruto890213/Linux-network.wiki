@@ -124,3 +124,14 @@ poll的处理入口函数
 	|-->net_dev_init//dev初始化，新建一个dev时会调用此函数
 		|-->net_tx_action(NET_TX_SOFTIRQ)//注册发送信号函数
 		|-->net_rx_action(NET_RX_SOFTIRQ)//注册接收信号函数
+
+|-->net_dev_init//net/core/dev.c
+        |-->sd->backlog.poll = process_backlog//在后续的net_rx_action中会用到该回调函数
+        |-->net_tx_action(NET_TX_SOFTIRQ)//绑定发送函数,当数据需要发送事触发该信号
+        |-->net_rx_action(NET_RX_SOFTIRQ)//绑定接收函数,当有数据接收时会发送该中断信号
+            |-->napi_poll//获取一个节点，进行数据处理
+                |-->n->poll(process_backlog)//n是结构体napi_struct，调用poll方法，该方法实际调用的是process_backlog
+                    |-->__netif_receive_skb//数据接收
+                        |-->__netif_receive_skb_core//
+                            |-->pt_prev->func(ip_rcv)//回调函数, 实际调用的是ip_rcv//net/ipv4/af_inet.c
+                                |-->NF_HOOK(NFPROTO_IPV4, NF_INET_PRE_ROUTING, net, NULL, skb, dev, NULL, ip_rcv_finish)//开始和netfilter关联起来，如果NF_INET_PRE_ROUTING无hook,则最终将调用ip_rcv_finish函数//net/ipv4/ip_input.c
